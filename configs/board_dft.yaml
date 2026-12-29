@@ -1,0 +1,61 @@
+# Design-for-test model of the SensorNode PCBA.
+# Each component lists the fault classes that matter for it; each test lists
+# which (component, fault class) pairs it actually detects. `hilbench dft`
+# turns this into a coverage matrix and a list of gaps.
+fault_classes: [open, short, wrong_value, functional]
+
+components:
+  U1:  {desc: "RP2040 MCU", faults: [open, short, functional]}
+  Y1:  {desc: "12 MHz crystal", faults: [open, functional]}
+  U2:  {desc: "QSPI flash", faults: [open, functional]}
+  U3:  {desc: "3V3 buck-boost regulator", faults: [open, short, wrong_value, functional]}
+  C3:  {desc: "3V3 output capacitor", faults: [open, short, wrong_value]}
+  R1:  {desc: "3V3 sense divider top", faults: [open, short, wrong_value]}
+  R2:  {desc: "3V3 sense divider bottom", faults: [open, short, wrong_value]}
+  U4:  {desc: "BME280 temp/humidity sensor", faults: [open, short, functional]}
+  R5:  {desc: "I2C pull-ups", faults: [open, wrong_value]}
+  U5:  {desc: "MCP2515 CAN controller", faults: [open, short, functional]}
+  Y2:  {desc: "8 MHz CAN crystal", faults: [open, functional]}
+  U6:  {desc: "TJA1050 CAN transceiver", faults: [open, short, functional]}
+  R6:  {desc: "CAN 120 ohm termination", faults: [open, wrong_value]}
+  J1:  {desc: "USB connector", faults: [open, short]}
+  J2:  {desc: "8-pin GPIO header", faults: [open, short]}
+  D1:  {desc: "Status LED", faults: [open, short, functional]}
+  F1:  {desc: "Input polyfuse", faults: [open, wrong_value]}
+
+tests:
+  firmware:   # USB enumeration + flash read-back proves MCU, crystal, flash, USB
+    covers:
+      U1: [open, short, functional]
+      Y1: [open, functional]
+      U2: [open, functional]
+      J1: [open, short]
+  rails:
+    covers:
+      U3: [open, short, wrong_value, functional]
+      R1: [open, short, wrong_value]
+      R2: [open, short, wrong_value]
+      F1: [open]
+  ripple:
+    covers:
+      C3: [open, wrong_value]
+  i2c:
+    covers:
+      U4: [open, short, functional]
+      R5: [open]
+  can:        # MCP2515 internal loopback: controller + crystal only
+    covers:
+      U5: [open, short, functional]
+      Y2: [open, functional]
+  gpio:
+    covers:
+      J2: [open, short]
+
+# What each gap would cost to close (used for the recommendations table)
+recommendations:
+  U6: "Internal loopback never reaches the transceiver. Put a CAN node on the fixture and run the loopback in normal mode over CANH/CANL."
+  R6: "Measure CANH-CANL resistance with the DUT unpowered (expect 60 ohm with fixture terminator), or check bus differential voltage in normal mode."
+  D1: "Add GPIO readback of the LED anode, or a fixture photodiode on the LED, and toggle it from firmware."
+  C3: "Short/out-of-value-low not detectable from ripple alone; add a power-on inrush or ESR check at ICT."
+  R5: "Wrong-value pull-ups only show as rise-time errors; add an I2C rise-time check with the scope at 400 kHz."
+  F1: "Polyfuse value: add a current-limit trip test on the fixture supply."

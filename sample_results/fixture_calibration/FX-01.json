@@ -1,0 +1,11 @@
+{
+  "fixture": "FX-01",
+  "gain": 0.999952380952381,
+  "offset": 11.875,
+  "ref_volts": 2.5,
+  "zero_counts": 11.875,
+  "ref_counts": 3114.0,
+  "performed": "2026-12-29",
+  "due": "2027-03-29",
+  "noise_counts": 2.0
+}

@@ -1,0 +1,17 @@
+# Python runtime libraries (minimum versions from pyproject.toml).
+# Versions in the comments are the ones the tests passed with on 2026-12-29 (Python 3.13).
+numpy>=1.24      # tested 2.6.0
+scipy>=1.10      # tested 1.18.1
+pyyaml>=6.0      # tested 6.0.5
+click>=8.1       # tested 8.5.1
+pyserial>=3.5    # tested 3.5
+
+# Development / test
+pytest>=7        # tested 9.2.0
+ruff>=0.5        # tested 0.17.8
+
+# Firmware (installed with arduino-cli, not pip; versions are NOT pinned, CI installs the latest):
+#   Board core: rp2040:rp2040 (earlephilhower/arduino-pico)
+#   Library:    "Adafruit BME280 Library"
+#   Library:    "autowp-mcp2515"
+# Host firmware tests: g++ with C++17 and AddressSanitizer/UBSan

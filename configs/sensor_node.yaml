@@ -1,0 +1,39 @@
+# Functional test definition for the SensorNode PCBA.
+product: SENSOR-NODE-RP2040
+part_number: 410-2040-01
+firmware: "1.2.0"
+retest_limit: 1
+calibration:
+  folder: configs/fixtures      # one JSON per fixture, written by `hilbench calibrate`
+  interval_days: 90
+  enforce: true                 # refuse to test with missing/expired calibration
+
+tests:
+  - id: firmware
+    critical: true
+    limits:
+      fw_version: {equals: "1.2.0"}
+  - id: selftest
+    limits:
+      selftest: {equals: "PASS"}
+  - id: rails
+    critical: true
+    limits:
+      rail_3v3: {low: 3.234, high: 3.366, units: V}   # +/-2 %
+      rail_vbus: {low: 4.75, high: 5.25, units: V}
+  - id: ripple
+    params: {channel: 0, samples: 256, rate_hz: 10000}
+    limits:
+      ripple_3v3_pp: {high: 30.0, units: mV}
+  - id: i2c
+    limits:
+      i2c_bme280_present: {equals: "yes"}
+      env_temp_delta: {low: -3.0, high: 3.0, units: degC}   # vs fixture ambient sensor
+      env_humidity: {low: 10.0, high: 90.0, units: "%RH"}
+  - id: can
+    params: {frames: 100}
+    limits:
+      can_loopback_ratio: {low: 1.0, high: 1.0}
+  - id: gpio
+    limits:
+      gpio_loopback: {equals: "OK"}

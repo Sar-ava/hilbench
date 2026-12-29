@@ -1,0 +1,59 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  python:
+    runs-on: ubuntu-latest
+    strategy:
+      matrix:
+        python: ["3.10", "3.12"]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: ${{ matrix.python }}
+      - run: pip install -e ".[dev]"
+      - run: ruff check . && ruff format --check .
+      - run: pytest -q
+      - name: Simulated demo + report
+        if: matrix.python == '3.12'
+        run: hilbench demo
+      - uses: actions/upload-artifact@v4
+        if: matrix.python == '3.12'
+        with:
+          name: report
+          path: out/report.html
+
+  firmware-host-tests:
+    # Protocol logic compiled for the PC and run under address/UB sanitizers
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: make -C firmware test
+
+  firmware-build:
+    # Real build for the Raspberry Pi Pico with the arduino-pico core
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: arduino/setup-arduino-cli@v2
+      - name: Install core and libraries
+        run: |
+          arduino-cli config init
+          arduino-cli config add board_manager.additional_urls https://github.com/earlephilhower/arduino-pico/releases/download/global/package_rp2040_index.json
+          arduino-cli core update-index
+          arduino-cli core install rp2040:rp2040
+          arduino-cli lib install "Adafruit BME280 Library" "autowp-mcp2515"
+      - name: Compile
+        run: arduino-cli compile --fqbn rp2040:rp2040:rpipico --output-dir build firmware/sensor_node
+      - uses: actions/upload-artifact@v4
+        with:
+          name: firmware-uf2
+          path: build/*.uf2

@@ -1,0 +1,30 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "hilbench"
+version = "0.1.0"
+description = "Hardware-in-the-loop test station for an RP2040 sensor-node PCBA: firmware, UART/I2C/CAN functional test, ADC calibration, GR&R, DFT coverage and thermal-cycling Weibull qualification."
+readme = "README.md"
+requires-python = ">=3.10"
+license = { text = "MIT" }
+authors = [{ name = "Saravana Magesh Sathyanarayanan" }]
+dependencies = ["numpy>=1.24", "scipy>=1.10", "pyyaml>=6.0", "click>=8.1", "pyserial>=3.5"]
+
+[project.optional-dependencies]
+dev = ["pytest>=7", "ruff>=0.5"]
+
+[project.scripts]
+hilbench = "hilbench.cli:main"
+
+[tool.setuptools.packages.find]
+include = ["hilbench*"]
+
+[tool.ruff]
+line-length = 130
+target-version = "py310"
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "B", "UP"]
+ignore = ["E501"]
