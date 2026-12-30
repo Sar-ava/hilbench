@@ -77,7 +77,7 @@ hilbench calibrate --port COM5 --fixture FX-01
 hilbench test --port COM5 --serial SN-00001 --fixture FX-01
 ```
 
-To build the firmware, the GitHub Actions workflow (`.github/workflows/ci.yml`) compiles a `.uf2` with arduino-cli. Whether that CI job has passed on GitHub: not known.
+To build the firmware, the GitHub Actions workflow (`.github/workflows/ci.yml`) compiles a `.uf2` with arduino-cli. That job first passed on GitHub on 2026-12-30 (UTC).
 
 ## What was tested, and results
 
@@ -131,7 +131,7 @@ One design finding from the DFT model: the MCP2515's internal loopback never lea
 |---|---|
 | Python station, calibration, GR&R, DFT, Weibull/qualification code | Runs; exercised only with simulated data |
 | Firmware protocol logic | Unit-tested on a PC with a mock HAL |
-| Firmware on an actual Pico | Not run (not known whether the `.uf2` has been built) |
+| Firmware on an actual Pico | Compiles in CI; not run on a board |
 | Serial transport to a real board | Written, not tested |
 | Breadboard build from `wiring.md` | Not built |
 | Thermal cycling | Simulated only; needs a thermal chamber |
@@ -143,7 +143,7 @@ One design finding from the DFT model: the MCP2515's internal loopback never lea
 - The CAN test does not cover the TJA1050 transceiver or the 120 Ω termination (see DFT finding).
 - Field-life numbers depend on an assumed use profile and Coffin-Manson exponent.
 - Firmware library versions are not pinned.
-- `hardware/wiring.md` step 4 refers to an "old firmware tag 1.1.0"; whether that tag exists: not known.
+- `hardware/wiring.md` step 4 refers to an "old firmware tag 1.1.0"; that tag does not exist in this repository.
 - No schematic, PCB layout or photos.
 
 ## Layout
